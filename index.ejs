@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Blog</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <%- include('partials/header') %>
+    
+    <div class="container mt-4">
+        <!-- Hero Section -->
+        <div class="hero-section text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary">Welcome to my blog!</h1>
+            <p class="lead text-muted">Share your thoughts, ideas, and stories with the community.</p>
+            <a href="/create" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i>Create New Post
+            </a>
+        </div>
+
+        <!-- Category Filter -->
+        <% if (categories.length > 0) { %>
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <form method="GET" action="/" class="d-flex align-items-center">
+                    <label for="category" class="form-label me-2 mb-0">Filter by Category:</label>
+                    <select name="category" id="category" class="form-select me-2" onchange="this.form.submit()">
+                        <option value="all" <%= selectedCategory === 'all' ? 'selected' : '' %>>All Categories</option>
+                        <% categories.forEach(category => { %>
+                            <option value="<%= category %>" <%= selectedCategory === category ? 'selected' : '' %>>
+                                <%= category %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </form>
+            </div>
+        </div>
+        <% } %>
+
+        <!-- Blog Posts -->
+        <div class="row">
+            <% if (posts.length === 0) { %>
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-alt fa-4x text-muted mb-3"></i>
+                        <h3 class="text-muted">No posts yet</h3>
+                        <p class="text-muted">Be the first to create a blog post!</p>
+                        <a href="/create" class="btn btn-primary">Create Your First Post</a>
+                    </div>
+                </div>
+            <% } else { %>
+                <% posts.forEach(post => { %>
+                    <div class="col-lg-6 col-xl-4 mb-4">
+                        <div class="card h-100 shadow-sm post-card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-user me-1"></i><%= post.author %>
+                                </small>
+                                <span class="badge bg-secondary"><%= post.category %></span>
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">
+                                    <a href="/post/<%= post.id %>" class="text-decoration-none">
+                                        <%= post.title %>
+                                    </a>
+                                </h5>
+                                <p class="card-text flex-grow-1">
+                                    <%= post.content.length > 150 ? post.content.substring(0, 150) + '...' : post.content %>
+                                </p>
+                                <small class="text-muted mb-3">
+                                    <i class="fas fa-clock me-1"></i>
+                                    <%= formatDate(post.createdAt) %>
+                                    <% if (post.updatedAt > post.createdAt) { %>
+                                        <span class="badge bg-info ms-2">Updated</span>
+                                    <% } %>
+                                </small>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <div class="btn-group w-100" role="group">
+                                    <a href="/post/<%= post.id %>" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye me-1"></i>View
+                                    </a>
+                                    <a href="/edit/<%= post.id %>" class="btn btn-outline-success btn-sm">
+                                        <i class="fas fa-edit me-1"></i>Edit
+                                    </a>
+                                    <form method="POST" action="/delete/<%= post.id %>" class="d-inline" 
+                                          onsubmit="return confirm('Are you sure you want to delete this post?')">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="fas fa-trash me-1"></i>Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+    </div>
+
+    <%- include('partials/footer') %>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
